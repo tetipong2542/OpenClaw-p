@@ -752,6 +752,33 @@ app.post("/setup/api/run", requireSetupAuth, async (req, res) => {
         }
       }
 
+      if (payload.lineChannelAccessToken?.trim() || payload.lineChannelSecret?.trim()) {
+        const accessToken = payload.lineChannelAccessToken?.trim() || "";
+        const channelSecret = payload.lineChannelSecret?.trim() || "";
+        const cfgObj = {
+          enabled: true,
+          channelAccessToken: accessToken,
+          channelSecret: channelSecret,
+          dmPolicy: "pairing",
+        };
+        const set = await runCmd(
+          OPENCLAW_NODE,
+          clawArgs([
+            "config",
+            "set",
+            "--json",
+            "channels.line",
+            JSON.stringify(cfgObj),
+          ]),
+        );
+        const get = await runCmd(
+          OPENCLAW_NODE,
+          clawArgs(["config", "get", "channels.line"]),
+        );
+        extra += `\n[line config] exit=${set.code} (output ${set.output.length} chars)\n${set.output || "(no output)"}`;
+        extra += `\n[line verify] exit=${get.code} (output ${get.output.length} chars)\n${get.output || "(no output)"}`;
+      }
+
       // Apply changes immediately.
       await restartGateway();
     }

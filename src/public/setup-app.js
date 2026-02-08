@@ -77,7 +77,9 @@
       telegramToken: document.getElementById('telegramToken').value,
       discordToken: document.getElementById('discordToken').value,
       slackBotToken: document.getElementById('slackBotToken').value,
-      slackAppToken: document.getElementById('slackAppToken').value
+      slackAppToken: document.getElementById('slackAppToken').value,
+      lineChannelAccessToken: document.getElementById('lineChannelAccessToken').value,
+      lineChannelSecret: document.getElementById('lineChannelSecret').value
     };
 
     logEl.textContent = 'Running...\n';
@@ -106,8 +108,8 @@
       var channel = prompt('Enter channel (telegram or discord):');
       if (!channel) return;
       channel = channel.trim().toLowerCase();
-      if (channel !== 'telegram' && channel !== 'discord') {
-        alert('Channel must be "telegram" or "discord"');
+      if (channel !== 'telegram' && channel !== 'discord' && channel !== 'line') {
+        alert('Channel must be "telegram", "discord", or "line"');
         return;
       }
       var code = prompt('Enter pairing code (e.g. 3EY4PUYS):');

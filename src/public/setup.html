@@ -62,6 +62,18 @@
 
     <label>Slack app token (optional)</label>
     <input id="slackAppToken" type="password" placeholder="xapp-..." />
+
+    <label>LINE Channel Access Token (optional)</label>
+    <input id="lineChannelAccessToken" type="password" placeholder="Long-lived access token..." />
+    <div class="muted" style="margin-top: 0.25rem">
+      Get it from <a href="https://developers.line.biz/console/" target="_blank">LINE Developers Console</a>: create a Messaging API channel, then copy the Channel access token.
+    </div>
+
+    <label>LINE Channel Secret (optional)</label>
+    <input id="lineChannelSecret" type="password" placeholder="Channel secret for webhook verification..." />
+    <div class="muted" style="margin-top: 0.25rem">
+      Found in LINE Developers Console → Basic settings → Channel secret.
+    </div>
   </div>
 
   <div class="card">

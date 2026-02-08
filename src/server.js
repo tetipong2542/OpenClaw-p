@@ -307,6 +307,51 @@ app.use(express.json({ limit: "1mb" }));
 // Minimal health endpoint for Railway.
 app.get("/setup/healthz", (_req, res) => res.json({ ok: true }));
 
+// ==============================================================================
+// LINE Webhook Fast-Response Handler
+// ==============================================================================
+// LINE requires webhook to respond within 1 second. OpenClaw gateway may be slow,
+// so we respond immediately and forward the request asynchronously.
+// ==============================================================================
+app.post("/line/webhook", express.raw({ type: "application/json" }), async (req, res) => {
+  console.log(`[line-webhook] Received LINE webhook request`);
+  
+  // Immediately respond 200 OK to satisfy LINE's timeout requirement
+  res.status(200).json({ ok: true });
+  console.log(`[line-webhook] Sent 200 OK response to LINE`);
+  
+  // Forward to gateway asynchronously (fire-and-forget)
+  try {
+    const signature = req.headers["x-line-signature"] || "";
+    const body = req.body;
+    
+    // Ensure body is a string for forwarding
+    const bodyStr = Buffer.isBuffer(body) ? body.toString("utf8") : JSON.stringify(body);
+    
+    console.log(`[line-webhook] Forwarding to gateway: ${GATEWAY_TARGET}/line/webhook`);
+    console.log(`[line-webhook] Body length: ${bodyStr.length}, signature: ${signature.slice(0, 20)}...`);
+    
+    // Fire-and-forget - don't await
+    fetch(`${GATEWAY_TARGET}/line/webhook`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-line-signature": signature,
+        "Authorization": `Bearer ${OPENCLAW_GATEWAY_TOKEN}`,
+      },
+      body: bodyStr,
+    })
+      .then((gatewayRes) => {
+        console.log(`[line-webhook] Gateway response: ${gatewayRes.status}`);
+      })
+      .catch((err) => {
+        console.error(`[line-webhook] Gateway forward error: ${err.message}`);
+      });
+  } catch (err) {
+    console.error(`[line-webhook] Error preparing forward: ${err.message}`);
+  }
+});
+
 // Serve static files for setup wizard
 app.get("/setup/app.js", requireSetupAuth, (_req, res) => {
   res.type("application/javascript");
